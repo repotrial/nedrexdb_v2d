@@ -85,11 +85,11 @@ def download_all(force=False, ignored_sources=set(), no_download_meta={}):
             _download_opentargets()
         else:
             logger.debug("opentargets is already up-to-date")
-    if "ncg" not in ignored_sources:
-        if "ncg" not in no_download_meta:
-            _download_ncg()
-        else:
-            logger.debug("ncg is already up-to-date")
+    # if "ncg" not in ignored_sources:
+    #     if "ncg" not in no_download_meta:
+    #         _download_ncg()
+    #     else:
+    #         logger.debug("ncg is already up-to-date")
     if "intogen" not in ignored_sources:
         if "intogen" not in no_download_meta:
             _download_intogen()
