@@ -1,4 +1,5 @@
 import gzip
+import re
 import xml.etree.cElementTree as et
 from itertools import chain
 
@@ -15,6 +16,8 @@ from nedrexdb.db.models.edges.protein_expressed_in_tissue import ProteinExpresse
 from nedrexdb.logger import logger
 
 get_file_location = _get_file_location_factory("hpa")
+
+_UBERON_TERM = re.compile(r"(?:^|,)\s*UBERON[:_](\d+)\s*(?=,|$)")
 
 
 class HPAEntry:
@@ -105,11 +108,9 @@ def get_tissue(tissue):
 
     if not tissue_ont:
         return None
-    uberon_ids = [
-        f"uberon.{identifier.split(':')[1]}" for identifier in tissue_ont.split(",") if identifier.startswith("UBERON")
-    ]
-
-    return uberon_ids
+    # HPA writes most terms as "UBERON:0002107" but some as "UBERON_0001981", and
+    # mixes in other vocabularies (CL_..., AA..., plain numbers) that are ignored.
+    return [f"uberon.{number}" for number in _UBERON_TERM.findall(tissue_ont)]
 
 
 def iter_entries():
